@@ -1849,6 +1849,77 @@ const generate100MarketPlayers = () => {
   }
   return list;
 };
+const SAIDI_SCALE_MIGRATION_KEY = "saidi_scale_migration_v1";
+const saidiScaleTargetRating = (q) => {
+  if (q < 0.058) return 78 + Math.round(q / 0.058 * 6);
+  if (q < 0.171) return 70 + Math.round((q - 0.058) / 0.113 * 5);
+  if (q < 0.552) return 57 + Math.round((q - 0.171) / 0.381 * 10);
+  return 43 + Math.round((q - 0.552) / 0.448 * 12);
+};
+const saidiMigrateMarketScale = () => {
+  try {
+    if (typeof localStorage === "undefined") return null;
+    if (localStorage.getItem(SAIDI_SCALE_MIGRATION_KEY)) return null;
+    let pool = null, standings = null, myClubName = "";
+    try { const raw = localStorage.getItem("saidi_market_pool_v13"); pool = raw ? JSON.parse(raw) : null; } catch (e) { pool = null; }
+    try { const raw = localStorage.getItem("saidi_standings_10_v18"); standings = raw ? JSON.parse(raw) : null; } catch (e) { standings = null; }
+    try { const raw = localStorage.getItem("saidi_club_data_v13"); myClubName = raw ? String((JSON.parse(raw) || {}).name || "") : ""; } catch (e) { myClubName = ""; }
+    const poolArr = Array.isArray(pool) ? pool : [];
+    const standArr = Array.isArray(standings) ? standings : [];
+    if (!poolArr.length && !standArr.length) { localStorage.setItem(SAIDI_SCALE_MIGRATION_KEY, "1"); return null; }
+    const isMine = (t) => !!t && (t.isHuman === true || (myClubName && t.name === myClubName));
+    const refs = [];
+    poolArr.forEach((p, idx) => { if (p && !p.isUserListed && Number(p.rating) > 0) refs.push({ r: Number(p.rating), k: idx, kind: "pool", club: -1, idx }); });
+    standArr.forEach((t, ci) => {
+      if (isMine(t)) return;
+      (Array.isArray(t.squad) ? t.squad : []).forEach((p, pi) => { if (p && Number(p.rating) > 0) refs.push({ r: Number(p.rating), k: ci, kind: "squad", club: ci, idx: pi }); });
+    });
+    if (!refs.length) { localStorage.setItem(SAIDI_SCALE_MIGRATION_KEY, "1"); return null; }
+    refs.sort((a, b) => (b.r - a.r) || (a.club - b.club) || (a.idx - b.idx));
+    const total = refs.length;
+    const assign = {};
+    refs.forEach((ref, rank) => {
+      const q = total > 1 ? rank / (total - 1) : 0;
+      const nr = Math.max(40, Math.min(86, saidiScaleTargetRating(q)));
+      if (ref.kind === "pool") assign["p" + ref.idx] = nr; else assign["s" + ref.club + "_" + ref.idx] = nr;
+    });
+    let changedPool = 0, changedSquad = 0;
+    const nextPool = poolArr.map((p, idx) => {
+      if (!p || p.isUserListed) return p;
+      const nr = assign["p" + idx];
+      const oldR = Number(p.rating) || 0;
+      if (!oldR || nr == null || nr === oldR) return p;
+      const age = Number(p.age) || 24;
+      const nv = saidiValueOf(nr, age, Number(p.potential) || 0);
+      const hasBid = p.highestBidder && p.highestBidder !== "\u0644\u0627 \u0623\u062D\u062F";
+      changedPool++;
+      return { ...p, rating: nr, value: nv, currentBid: hasBid ? (Number(p.currentBid) || nv) : nv, loanFee: Math.floor(nv * 0.18) };
+    });
+    const nextStand = standArr.map((t, ci) => {
+      if (!t || isMine(t)) return t;
+      const squad = Array.isArray(t.squad) ? t.squad : [];
+      let touched = false;
+      const ns = squad.map((p, pi) => {
+        if (!p) return p;
+        const nr = assign["s" + ci + "_" + pi];
+        const oldR = Number(p.rating) || 0;
+        if (!oldR || nr == null || nr === oldR) return p;
+        touched = true;
+        changedSquad++;
+        const age = Number(p.age) || 24;
+        return { ...p, rating: nr, value: saidiValueOf(nr, age, Number(p.potential) || 0) };
+      });
+      return touched ? { ...t, squad: ns } : t;
+    });
+    if (changedPool) localStorage.setItem("saidi_market_pool_v13", JSON.stringify(nextPool));
+    if (changedSquad) localStorage.setItem("saidi_standings_10_v18", JSON.stringify(nextStand));
+    localStorage.setItem(SAIDI_SCALE_MIGRATION_KEY, "1");
+    return { changedPool, changedSquad, poolTotal: poolArr.length };
+  } catch (e) {
+    return null;
+  }
+};
+saidiMigrateMarketScale();
 const SAIDI_INFRA_LADDER = {
   stadiumLevel: [12e3, 4e4, 11e4, 26e4, 52e4],
   pitchLevel: [8e3, 2e4, 48e3, 11e4, 26e4],
@@ -3291,7 +3362,7 @@ const buildRealSquad = (teamName, strength, list) => {
   });
   return list.map((p, idx) => {
     const isStarter = starterKeys.has(idx);
-    const rating = clampN(Math.round((strength || 70) + (isStarter ? 4 : -5) + (rng() * 8 - 4)), 52, 94);
+    const rating = clampN(Math.round((strength || 64) + (isStarter ? 4 : -5) + (rng() * 8 - 4)), 46, 84);
     const value = Math.floor(Math.pow(Math.max(0, rating - 50), 2.4) * 30);
     return {
       id: idx + 1,
