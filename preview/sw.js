@@ -1,8 +1,9 @@
 /* مدرب الصعيد — service worker
-   - يخزّن قشرة التطبيق بس (index.html + الأيقونات)
-   - version.json ممنوع يلمسه: بيروح للشبكة دايمًا
+   - index.html: network-first دايمًا (لو الشبكة ردّت بنستخدم ردها، والكاش احتياطي أوفلاين)
+   - version.json: ممنوع يتخزن أو يتعامل من الكاش، بيروح للشبكة كل مرة
+   - لو الصفحة طلبت skipWaiting (زرار «اضغط تحديث») بننفّذه فورًا
    - جاهز لاستقبال push (محتاج سيرفر يبعت + مفاتيح VAPID) */
-const CACHE = 'saidi-shell-v1';
+const CACHE = 'saidi-shell-v2';
 const SHELL = ['./', './index.html', './app-192.png', './app-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -21,21 +22,31 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === 'SAIDI_SKIP_WAITING' || d.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
+  // version.json: شبكة دايمًا، ولا يتلمس من الكاش
   if (/version\.json$/i.test(url.pathname)) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+      fetch(req, { cache: 'no-store' }).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        }
         return res;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
     );
     return;
   }
