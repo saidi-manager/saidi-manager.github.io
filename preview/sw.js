@@ -5,12 +5,14 @@
    - version.json: ممنوع يتخزن أو يتعامل من الكاش، بيروح للشبكة كل مرة
    - لو الصفحة طلبت skipWaiting (زرار «اضغط تحديث») بننفّذه فورًا
    - جاهز لاستقبال push (محتاج سيرفر يبعت + مفاتيح VAPID) */
-const CACHE = 'saidi-shell-v4';
+const CACHE = 'saidi-shell-v5';
 const SHELL = ['./', './app-192.png', './app-512.png',
   './assets/react.production.min.js', './assets/react-dom.production.min.js',
   './assets/three.min.js', './assets/tailwind.js',
   './assets/firebase-app-compat.js', './assets/firebase-firestore-compat.js',
-  './assets/firebase-auth-compat.js'];
+  './assets/firebase-auth-compat.js',
+  './assets/news/result.webp', './assets/news/injury.webp',
+  './assets/news/transfer.webp', './assets/news/coach.webp'];
 const INDEX_KEY = './index.html';
 
 self.addEventListener('install', (e) => {

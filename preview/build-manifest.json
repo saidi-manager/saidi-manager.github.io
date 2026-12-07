@@ -1,5 +1,5 @@
 {
-  "build": 338,
+  "build": 339,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
@@ -17,6 +17,26 @@
       "name": "assets/firebase-firestore-compat.js",
       "bytes": 341174,
       "md5": "4d18cdeaed10bfafe9bcb4dc685a9bd9"
+    },
+    {
+      "name": "assets/news/coach.webp",
+      "bytes": 10608,
+      "md5": "2a89d38fdbe268c16e1416ccb185bfc2"
+    },
+    {
+      "name": "assets/news/injury.webp",
+      "bytes": 16180,
+      "md5": "5f2af05b5cf33992298be29a9762e780"
+    },
+    {
+      "name": "assets/news/result.webp",
+      "bytes": 19380,
+      "md5": "6e51bbf8a3d6e75111cefdc43086fca2"
+    },
+    {
+      "name": "assets/news/transfer.webp",
+      "bytes": 13942,
+      "md5": "0c347d5c9e432f1f6ed684e0087e0587"
     },
     {
       "name": "assets/react-dom.production.min.js",
@@ -40,13 +60,13 @@
     },
     {
       "name": "index.html",
-      "bytes": 2662281,
-      "md5": "2f65d8b09a317e17ddbad5537952c450"
+      "bytes": 2662282,
+      "md5": "29f75ae5c0e25cc4cab6092cc658227c"
     },
     {
       "name": "sw.js",
-      "bytes": 4440,
-      "md5": "dbf497293aa71182102c9bfc38470792"
+      "bytes": 4561,
+      "md5": "f223b59ba1028e22a8345a3863d526f8"
     },
     {
       "name": "manifest.json",
@@ -59,6 +79,6 @@
       "md5": "71f4c9dffbe180cf6603f8386c300fec"
     }
   ],
-  "total_bytes": 6057736,
-  "notes": "index.html is the entry point and paints the loading screen on its own; React and ReactDOM are inlined in it. assets/ holds the remaining bundled vendor libraries (three, tailwind, firebase) so the game never needs an external CDN. sw.js is the offline shell worker, manifest.json is the home-screen manifest. saidi-audio-comm.js is the commentator audio, loaded after first paint. This file does not list itself."
+  "total_bytes": 6117968,
+  "notes": "index.html is the entry point and paints the loading screen on its own; React and ReactDOM are inlined in it. assets/ holds the remaining bundled vendor libraries (three, tailwind, firebase) plus the four news scene images (assets/news/result, injury, transfer, coach .webp) that the news card paints. sw.js is the offline shell worker and pre-caches those images, manifest.json is the home-screen manifest. saidi-audio-comm.js is the commentator audio, loaded after first paint. This file does not list itself."
 }
