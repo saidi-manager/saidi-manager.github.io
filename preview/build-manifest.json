@@ -1,12 +1,12 @@
 {
-  "build": 302,
+  "build": 303,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
     {
       "name": "index.html",
-      "bytes": 2572486,
-      "md5": "37630a6327e97517ea77131745d485db"
+      "bytes": 2572473,
+      "md5": "d488da20104062cedfa9392457361961"
     },
     {
       "name": "sw.js",
@@ -29,6 +29,6 @@
       "md5": "e57732f20c1ce481c895e41e73ccb552"
     }
   ],
-  "total_bytes": 5302075,
+  "total_bytes": 5302062,
   "notes": "index.html is the entry point and paints the loading screen on its own. sw.js is the offline shell worker, manifest.json is the home-screen manifest. The two audio files are optional commentary; the game plays without them. This file does not list itself."
 }
