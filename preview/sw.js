@@ -1,10 +1,13 @@
 /* مدرب الصعيد — service worker
-   - index.html: network-first دايمًا (لو الشبكة ردّت بنستخدم ردها، والكاش احتياطي أوفلاين)
+   - index.html: stale-while-revalidate — بيفتح من الكاش فورًا وبيجيب الجديد في الخلفية
+     (البانر «فيه تحديث جديد» هو اللي يبلّغ اللاعب، وزراره بينزّل النسخة الجديدة)
+   - استثناءات بتتجاهل الكاش تمامًا: ?safe=1 (نسخة نضيفة) و ?u= (زرار التحديث)
    - version.json: ممنوع يتخزن أو يتعامل من الكاش، بيروح للشبكة كل مرة
    - لو الصفحة طلبت skipWaiting (زرار «اضغط تحديث») بننفّذه فورًا
    - جاهز لاستقبال push (محتاج سيرفر يبعت + مفاتيح VAPID) */
 const CACHE = 'saidi-shell-v3';
-const SHELL = ['./', './index.html', './app-192.png', './app-512.png', './saidi-audio-comm.js'];
+const SHELL = ['./', './app-192.png', './app-512.png'];
+const INDEX_KEY = './index.html';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -39,14 +42,32 @@ self.addEventListener('fetch', (e) => {
   if (/version\.json$/i.test(url.pathname)) return;
 
   if (req.mode === 'navigate') {
+    // ?safe=1 أو ?u=... : كسر الكاش بالكامل — نسخة نضيفة من الشبكة
+    const bypass = /[?&](safe=1|u=[^&]*)/.test(url.search);
+    if (bypass) {
+      e.respondWith(
+        fetch(req, { cache: 'reload' }).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(INDEX_KEY, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => caches.match(INDEX_KEY).then((hit) => hit || caches.match('./')))
+      );
+      return;
+    }
+    const net = fetch(req, { cache: 'no-store' }).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(INDEX_KEY, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => null);
     e.respondWith(
-      fetch(req, { cache: 'no-store' }).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
-        }
-        return res;
-      }).catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
+      caches.match(INDEX_KEY).then((hit) => {
+        if (hit) { e.waitUntil(net.then(() => {}).catch(() => {})); return hit; }
+        return net.then((res) => res || caches.match('./')).then((r) => r || Response.error());
+      })
     );
     return;
   }
