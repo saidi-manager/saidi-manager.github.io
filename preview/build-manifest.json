@@ -1,37 +1,12 @@
 {
-  "build": 328,
+  "build": 335,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
     {
-      "name": "assets/react.production.min.js",
-      "bytes": 10751,
-      "md5": "e91b2616629791b375867c298dc846cc"
-    },
-    {
-      "name": "assets/react-dom.production.min.js",
-      "bytes": 131835,
-      "md5": "7d4842a904e5d5d1b19240075998b111"
-    },
-    {
-      "name": "assets/three.min.js",
-      "bytes": 669884,
-      "md5": "bc138621ece88793eb711a9e967b273a"
-    },
-    {
-      "name": "assets/tailwind.js",
-      "bytes": 407279,
-      "md5": "7a614b9a197e532c00d09a23b0996b5f"
-    },
-    {
       "name": "assets/firebase-app-compat.js",
       "bytes": 31444,
       "md5": "c9a629d733922bfe5a271fb7442e7d2d"
-    },
-    {
-      "name": "assets/firebase-firestore-compat.js",
-      "bytes": 341174,
-      "md5": "4d18cdeaed10bfafe9bcb4dc685a9bd9"
     },
     {
       "name": "assets/firebase-auth-compat.js",
@@ -39,9 +14,34 @@
       "md5": "9d5e3f12123510bebb0dce94fc5b28b8"
     },
     {
+      "name": "assets/firebase-firestore-compat.js",
+      "bytes": 341174,
+      "md5": "4d18cdeaed10bfafe9bcb4dc685a9bd9"
+    },
+    {
+      "name": "assets/react-dom.production.min.js",
+      "bytes": 131835,
+      "md5": "7d4842a904e5d5d1b19240075998b111"
+    },
+    {
+      "name": "assets/react.production.min.js",
+      "bytes": 10751,
+      "md5": "e91b2616629791b375867c298dc846cc"
+    },
+    {
+      "name": "assets/tailwind.js",
+      "bytes": 407279,
+      "md5": "7a614b9a197e532c00d09a23b0996b5f"
+    },
+    {
+      "name": "assets/three.min.js",
+      "bytes": 669884,
+      "md5": "bc138621ece88793eb711a9e967b273a"
+    },
+    {
       "name": "index.html",
-      "bytes": 2656471,
-      "md5": "482dcb76e7b8e06f5f5da452ed489b00"
+      "bytes": 2660016,
+      "md5": "8d839c8f268088f7fe142c6ba2bc0925"
     },
     {
       "name": "sw.js",
@@ -59,6 +59,6 @@
       "md5": "71f4c9dffbe180cf6603f8386c300fec"
     }
   ],
-  "total_bytes": 6051926,
+  "total_bytes": 6055471,
   "notes": "index.html is the entry point and paints the loading screen on its own; React and ReactDOM are inlined in it. assets/ holds the remaining bundled vendor libraries (three, tailwind, firebase) so the game never needs an external CDN. sw.js is the offline shell worker, manifest.json is the home-screen manifest. saidi-audio-comm.js is the commentator audio, loaded after first paint. This file does not list itself."
 }
