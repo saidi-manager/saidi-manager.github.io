@@ -1,5 +1,5 @@
 {
-  "build": 375,
+  "build": 380,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
@@ -60,13 +60,13 @@
     },
     {
       "name": "index.html",
-      "bytes": 2707972,
-      "md5": "49f823b84b38c1e1a43a9e0f8c98c03b"
+      "bytes": 2711369,
+      "md5": "e2a7eff2f2cabfd319624302c155f163"
     },
     {
       "name": "sw.js",
       "bytes": 4562,
-      "md5": "68da7de498a63d898a8e13e4ba31d976"
+      "md5": "f4a46aeaed6c6a836ba17cc6d8d9d19d"
     },
     {
       "name": "manifest.json",
@@ -84,6 +84,6 @@
       "md5": "70d50763ef1598015983e5fdf6722592"
     }
   ],
-  "total_bytes": 6168978,
+  "total_bytes": 6172375,
   "notes": "index.html is the entry point and paints the loading screen on its own; React and ReactDOM are inlined in it. assets/ holds the remaining bundled vendor libraries (three, tailwind, firebase) plus the four news scene images (assets/news/result, injury, transfer, coach .webp) that the news card paints. sw.js is the offline shell worker and pre-caches those images, manifest.json is the home-screen manifest. saidi-audio-comm.js is the commentator audio, loaded after first paint. This file does not list itself."
 }
