@@ -11227,18 +11227,39 @@ ${impactNote}`
     }
     return record;
   };
+  const _guestDayKey = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  const countGuestVisit = (gov) => {
+    try {
+      if (!firebaseReady || !db) return;
+      if (window.__saidiGuestCountTried) return;
+      window.__saidiGuestCountTried = true;
+      const day = _guestDayKey();
+      if (localStorage.getItem("saidi_guest_counted_v1") === day) return;
+      const ref = db.collection("guest_stats").doc(day);
+      ref.set({ day: day, count: firebase.firestore.FieldValue.increment(1), lastGov: String(gov || ""), updatedAtMs: Date.now() }, { merge: true }).then(() => {
+        try { localStorage.setItem("saidi_guest_counted_v1", day); } catch (e) {}
+      }).catch(() => {});
+    } catch (e) {}
+  };
+  const updateGuestGov = (gov) => {
+    try {
+      if (!firebaseReady || !db) return;
+      const g = String(gov || "").trim();
+      if (!g) return;
+      const day = _guestDayKey();
+      if (localStorage.getItem("saidi_guest_counted_v1") !== day) return;
+      db.collection("guest_stats").doc(day).set({ lastGov: g }, { merge: true }).catch(() => {});
+    } catch (e) {}
+  };
+  React.useEffect(() => {
+    try { if (localStorage.getItem("saidi_local_only_v1") === "1") countGuestVisit(""); } catch (e) {}
+  }, [firebaseReady]);
   const syncClubToCloud = async (updatedClub, updatedProfile = coachProfile, userOverride = currentUser) => {
     if (!firebaseReady || !db) return;
     try {
-      if (updatedClub && updatedClub.isFree && !localStorage.getItem("saidi_guest_counted_v1")) {
-        localStorage.setItem("saidi_guest_counted_v1", "1");
-        const _gDay = new Date().toISOString().slice(0, 10);
-        const _gRef = db.collection("guest_stats").doc(_gDay);
-        _gRef.get().then((_gSnap) => {
-          const _gPrev = _gSnap && _gSnap.exists ? Number((_gSnap.data() || {}).count || 0) : 0;
-          _gRef.set({ day: _gDay, count: _gPrev + 1, lastGov: String(updatedClub.governorate || ""), updatedAtMs: Date.now() }, { merge: true });
-        }).catch(() => {});
-      }
     } catch (e) {}
     if (!(userOverride == null ? void 0 : userOverride.email)) return;
     const docId = userOverride.email.toLowerCase().replace(/[^a-z0-9]/g, "_");
@@ -11786,6 +11807,7 @@ ${impactNote}`
       setCurrentUser(localUser);
       localStorage.setItem("saidi_state_owner_v1", localId);
       localStorage.setItem("saidi_local_only_v1", "1");
+      countGuestVisit("");
       setClub(FREE_CLUB);
       setCoachProfile((p) => ({ ...p, name: localName, xp: 0, coins: 2500, trophyHistory: [], friends: [] }));
       setInfrastructure(DEFAULT_INFRASTRUCTURE);
@@ -12840,6 +12862,7 @@ const [showMore, setShowMore] = useState(false);
     }
     const isFirst = !(c.history || []).length && !c.contract;
     const newClub = clubFromOffer(offer);
+    if (!(L.currentUser && L.currentUser.email)) updateGuestGov(newClub.governorate);
     const seasonNo = c.seasonNo || 1;
     const bundle = buildSeasonBundle(newClub, L.coachProfile.name || L.currentUser && L.currentUser.name || "كوتش", offer.tier, seasonNo, Date.now());
     const hist = (c.history || []).slice();
@@ -16668,7 +16691,7 @@ const tripMs = SAIDI_SCOUT_TRIP_MS;
     return /* @__PURE__ */ React.createElement("button", { key: item.id, onClick: () => setActiveTab(item.id), className: "sm-nav-btn" + (on ? " sm-nav-on" : "") }, /* @__PURE__ */ React.createElement(Icon, { name: item.icon, size: 19, style: { color: on ? "var(--sm-acc)" : "#8a97a6" } }), /* @__PURE__ */ React.createElement("span", { className: "text-[9px] font-bold", style: { color: on ? "var(--sm-acc)" : "#8a97a6" } }, item.short || item.label), on && /* @__PURE__ */ React.createElement("span", { className: "absolute top-0 inset-x-3 h-[2px] rounded-full", style: { background: "linear-gradient(90deg,transparent,var(--sm-blue),transparent)" } }));
   }))));
 }
-const SAIDI_BUILD = 201;
+const SAIDI_BUILD = 202;
 const SAIDI_VERSION_URL = "version.json";
 const SAIDI_APK_URL = "https://github.com/saidi-manager/saidi-manager-live/releases/latest/download/saidi-manager.apk";
 const SAIDI_UPDATE_KEY = "saidi_update_notice_v1";
