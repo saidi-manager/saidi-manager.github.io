@@ -3863,6 +3863,7 @@ const saidiApplyRealRosters = (list, userClubName) => {
 };
 const ABU_MANA_XI = ["GK", "CB", "CB", "RB", "LB", "CDM", "CM", "CAM", "RW", "LW", "ST"];
 const buildRealSquad = (teamName, strength, list) => {
+  list = Array.isArray(list) ? list.slice(0, Math.max(18, Math.min(list.length, SQUAD_POSITIONS.length))) : [];
   const rng = makeRng("real|" + teamName + "|" + Math.round(strength || 70));
   const used = /* @__PURE__ */ new Set();
   const starterKeys = /* @__PURE__ */ new Set();
@@ -11227,7 +11228,14 @@ ${impactNote}`
     return record;
   };
   const syncClubToCloud = async (updatedClub, updatedProfile = coachProfile, userOverride = currentUser) => {
-    if (!firebaseReady || !db || !(userOverride == null ? void 0 : userOverride.email)) return;
+    if (!firebaseReady || !db) return;
+    try {
+      if (updatedClub && updatedClub.isFree && !localStorage.getItem("saidi_guest_counted_v1")) {
+        localStorage.setItem("saidi_guest_counted_v1", "1");
+        db.collection("guest_visits").add({ at: Date.now(), day: new Date().toISOString().slice(0, 10), gov: String(updatedClub.governorate || "") });
+      }
+    } catch (e) {}
+    if (!(userOverride == null ? void 0 : userOverride.email)) return;
     const docId = userOverride.email.toLowerCase().replace(/[^a-z0-9]/g, "_");
     try {
       await db.collection("coaches").doc(docId).set({
@@ -11247,7 +11255,7 @@ ${impactNote}`
         lastActiveMs: Date.now()
       }, { merge: true });
       try {
-        await db.collection("public_profiles").doc(docId).set({ id: docId, name: updatedProfile.name || "", club: updatedClub.isFree ? "" : updatedClub.name, governorate: updatedClub.governorate || "", squad: updatedClub.isFree ? [] : updatedClub.squad || [], xp: updatedProfile.xp || 0, updatedAtMs: Date.now() }, { merge: true });
+        await db.collection("public_profiles").doc(docId).set({ id: docId, name: updatedProfile.name || "", club: updatedClub.isFree ? "" : updatedClub.name, governorate: updatedClub.governorate || "", squad: updatedClub.isFree ? [] : updatedClub.squad || [], xp: updatedProfile.xp || 0, matchesPlayed: Number(career && career.matchesCoached || 0), source: String(localStorage.getItem("saidi_source_v1") || ""), updatedAtMs: Date.now() }, { merge: true });
       } catch (e) {
       }
     } catch (e) {
@@ -16655,7 +16663,7 @@ const tripMs = SAIDI_SCOUT_TRIP_MS;
     return /* @__PURE__ */ React.createElement("button", { key: item.id, onClick: () => setActiveTab(item.id), className: "sm-nav-btn" + (on ? " sm-nav-on" : "") }, /* @__PURE__ */ React.createElement(Icon, { name: item.icon, size: 19, style: { color: on ? "var(--sm-acc)" : "#8a97a6" } }), /* @__PURE__ */ React.createElement("span", { className: "text-[9px] font-bold", style: { color: on ? "var(--sm-acc)" : "#8a97a6" } }, item.short || item.label), on && /* @__PURE__ */ React.createElement("span", { className: "absolute top-0 inset-x-3 h-[2px] rounded-full", style: { background: "linear-gradient(90deg,transparent,var(--sm-blue),transparent)" } }));
   }))));
 }
-const SAIDI_BUILD = 193;
+const SAIDI_BUILD = 195;
 const SAIDI_VERSION_URL = "version.json";
 const SAIDI_APK_URL = "https://github.com/saidi-manager/saidi-manager-live/releases/latest/download/saidi-manager.apk";
 const SAIDI_UPDATE_KEY = "saidi_update_notice_v1";
@@ -16702,8 +16710,36 @@ const SaidiUpdateBanner = ({ build }) => {
     React.createElement("button", { onClick: go, style: { background: "linear-gradient(180deg,#f0d27a,#e8c66a)", color: "#0b1220", border: "none", borderRadius: 10, padding: "7px 12px", fontWeight: 900, fontSize: 12, flex: "0 0 auto" } }, isApp ? "\u0646\u0632\u0651\u0644" : "\u062D\u062F\u0651\u062B"),
     React.createElement("button", { onClick: close, style: { background: "transparent", color: "#b9cdbb", border: "1px solid #2b3d33", borderRadius: 10, padding: "6px 9px", fontWeight: 900, fontSize: 12, flex: "0 0 auto" } }, "\u2715"));
 };
+const SAIDI_SOURCE_KEY = "saidi_source_v1";
+const SAIDI_SOURCE_OPTIONS = [
+  { id: "tiktok", label: "\u062A\u064A\u0643 \u062A\u0648\u0643" },
+  { id: "facebook", label: "\u062C\u0631\u0648\u0628 \u0641\u064A\u0633 \u0628\u0648\u0643" },
+  { id: "friend", label: "\u0635\u0627\u062D\u0628\u064A \u0642\u0627\u0644\u064A" },
+  { id: "other", label: "\u062D\u0627\u062C\u0629 \u062A\u0627\u0646\u064A\u0629" }
+];
+const SaidiSourceAsk = () => {
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        if (localStorage.getItem(SAIDI_SOURCE_KEY)) return;
+        if (!localStorage.getItem("saidi_club_data_v13")) return;
+        setOpen(true);
+      } catch (e) {}
+    }, 6000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!open) return null;
+  const pick = (id) => { try { localStorage.setItem(SAIDI_SOURCE_KEY, id); } catch (e) {} setOpen(false); };
+  return React.createElement("div", { dir: "rtl", style: { position: "fixed", bottom: 84, left: 10, right: 10, zIndex: 76, background: "#123a26", border: "1px solid #4a8c5e", borderRadius: 16, padding: 12, boxShadow: "0 10px 28px rgba(0,0,0,.5)" } },
+    React.createElement("div", { style: { color: "#f7f3e7", fontWeight: 900, fontSize: 13, marginBottom: 2 } }, "\u0645\u0646 \u0641\u064A\u0646 \u0639\u0631\u0641\u062A \u0627\u0644\u0644\u0639\u0628\u0629\u061F"),
+    React.createElement("div", { style: { color: "#b9cdbb", fontSize: 10.5, marginBottom: 9 } }, "\u0633\u0624\u0627\u0644 \u0648\u0627\u062D\u062F \u0648\u0628\u0633\u064A\u0637\u060C \u0645\u0634 \u0647\u064A\u0623\u062E\u062F \u0645\u0646\u0643 \u062B\u0627\u0646\u064A\u0629"),
+    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 } },
+      SAIDI_SOURCE_OPTIONS.map((o) => React.createElement("button", { key: o.id, onClick: () => pick(o.id), style: { padding: "9px 6px", borderRadius: 10, background: "#0f2418", border: "1px solid #2b3d33", color: "#f7f3e7", fontWeight: 800, fontSize: 11.5 } }, o.label))),
+    React.createElement("button", { onClick: () => setOpen(false), style: { marginTop: 8, width: "100%", background: "transparent", border: "none", color: "#7f9b83", fontSize: 10.5, fontWeight: 800, padding: 4 } }, "\u0633\u0643\u0651\u0631"));
+};
 const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(App, null), /* @__PURE__ */ React.createElement(SaidiUpdateBanner, { build: SAIDI_BUILD })));
+root.render(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(App, null), /* @__PURE__ */ React.createElement(SaidiUpdateBanner, { build: SAIDI_BUILD }), /* @__PURE__ */ React.createElement(SaidiSourceAsk, null)));
 
   </script>
 
