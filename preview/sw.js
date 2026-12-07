@@ -47,7 +47,7 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     // ?safe=1 أو ?u=... : كسر الكاش بالكامل — نسخة نضيفة من الشبكة
-    const bypass = /[?&](safe=1|u=[^&]*)/.test(url.search);
+    const bypass = /[?&](safe=1|u=[^&]*|v=[^&]*)/.test(url.search);
     if (bypass) {
       e.respondWith(
         fetch(req, { cache: 'reload' }).then((res) => {
