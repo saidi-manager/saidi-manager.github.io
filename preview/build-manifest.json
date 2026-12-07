@@ -1,5 +1,5 @@
 {
-  "build": 323,
+  "build": 324,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
@@ -40,8 +40,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 2582502,
-      "md5": "1d509f280d181e86db3a79a3c8d5d492"
+      "bytes": 2582412,
+      "md5": "493d2cb7df904e05a680a3ca38843e80"
     },
     {
       "name": "sw.js",
@@ -64,6 +64,6 @@
       "md5": "e57732f20c1ce481c895e41e73ccb552"
     }
   ],
-  "total_bytes": 7601098,
+  "total_bytes": 7601008,
   "notes": "index.html is the entry point and paints the loading screen on its own. assets/ holds the bundled vendor libraries (react, react-dom, three, tailwind, firebase) so the game never needs an external CDN. sw.js is the offline shell worker, manifest.json is the home-screen manifest. The two audio files are optional commentary; the game plays without them. This file does not list itself."
 }
