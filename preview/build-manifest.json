@@ -1,17 +1,52 @@
 {
-  "build": 321,
+  "build": 322,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
     {
+      "name": "assets/react.production.min.js",
+      "bytes": 10751,
+      "md5": "e91b2616629791b375867c298dc846cc"
+    },
+    {
+      "name": "assets/react-dom.production.min.js",
+      "bytes": 131835,
+      "md5": "7d4842a904e5d5d1b19240075998b111"
+    },
+    {
+      "name": "assets/three.min.js",
+      "bytes": 669884,
+      "md5": "bc138621ece88793eb711a9e967b273a"
+    },
+    {
+      "name": "assets/tailwind.js",
+      "bytes": 407279,
+      "md5": "7a614b9a197e532c00d09a23b0996b5f"
+    },
+    {
+      "name": "assets/firebase-app-compat.js",
+      "bytes": 31444,
+      "md5": "c9a629d733922bfe5a271fb7442e7d2d"
+    },
+    {
+      "name": "assets/firebase-firestore-compat.js",
+      "bytes": 341174,
+      "md5": "4d18cdeaed10bfafe9bcb4dc685a9bd9"
+    },
+    {
+      "name": "assets/firebase-auth-compat.js",
+      "bytes": 139582,
+      "md5": "9d5e3f12123510bebb0dce94fc5b28b8"
+    },
+    {
       "name": "index.html",
-      "bytes": 2582089,
-      "md5": "c56d395f49eaf7eaca41f2fbb83107f0"
+      "bytes": 2582554,
+      "md5": "9374279215872be46bee0ed18b180c24"
     },
     {
       "name": "sw.js",
-      "bytes": 4187,
-      "md5": "27b45ad57b8a346de660f2905b91daa2"
+      "bytes": 4432,
+      "md5": "9279dd263ca152b16e8081477bcbe658"
     },
     {
       "name": "manifest.json",
@@ -29,6 +64,6 @@
       "md5": "e57732f20c1ce481c895e41e73ccb552"
     }
   ],
-  "total_bytes": 5868483,
-  "notes": "index.html is the entry point and paints the loading screen on its own. sw.js is the offline shell worker, manifest.json is the home-screen manifest. The two audio files are optional commentary; the game plays without them. This file does not list itself."
+  "total_bytes": 7601142,
+  "notes": "index.html is the entry point and paints the loading screen on its own. assets/ holds the bundled vendor libraries (react, react-dom, three, tailwind, firebase) so the game never needs an external CDN. sw.js is the offline shell worker, manifest.json is the home-screen manifest. The two audio files are optional commentary; the game plays without them. This file does not list itself."
 }
