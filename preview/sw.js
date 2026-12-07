@@ -3,8 +3,8 @@
    - version.json: ممنوع يتخزن أو يتعامل من الكاش، بيروح للشبكة كل مرة
    - لو الصفحة طلبت skipWaiting (زرار «اضغط تحديث») بننفّذه فورًا
    - جاهز لاستقبال push (محتاج سيرفر يبعت + مفاتيح VAPID) */
-const CACHE = 'saidi-shell-v2';
-const SHELL = ['./', './index.html', './app-192.png', './app-512.png'];
+const CACHE = 'saidi-shell-v3';
+const SHELL = ['./', './index.html', './app-192.png', './app-512.png', './saidi-audio-comm.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
