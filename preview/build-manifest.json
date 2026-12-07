@@ -1,12 +1,22 @@
 {
-  "build": 257,
+  "build": 294,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
     {
       "name": "index.html",
-      "bytes": 1610723,
-      "md5": "57be22daa1337c52f07805daa2b98b88"
+      "bytes": 2564046,
+      "md5": "53ac808158e2d45e8bc4c92d2ce98780"
+    },
+    {
+      "name": "sw.js",
+      "bytes": 2627,
+      "md5": "05ce076334c91347715b5b673963f410"
+    },
+    {
+      "name": "manifest.json",
+      "bytes": 674,
+      "md5": "c6e364e1e3bcbbdc0a7d12d8cf3ceb28"
     },
     {
       "name": "saidi-audio-comm.js",
@@ -19,6 +29,6 @@
       "md5": "e57732f20c1ce481c895e41e73ccb552"
     }
   ],
-  "total_bytes": 4337011,
-  "notes": "index.html is the entry point and paints the loading screen on its own. The two audio files are optional commentary; the game plays without them."
+  "total_bytes": 5293635,
+  "notes": "index.html is the entry point and paints the loading screen on its own. sw.js is the offline shell worker, manifest.json is the home-screen manifest. The two audio files are optional commentary; the game plays without them. This file does not list itself."
 }
