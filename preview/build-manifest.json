@@ -1,5 +1,5 @@
 {
-  "build": 325,
+  "build": 327,
   "entry": "index.html",
   "generated": "2026-12-07",
   "files": [
@@ -40,8 +40,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 2581989,
-      "md5": "11c1d3f81936e01574adeac42451568a"
+      "bytes": 2723021,
+      "md5": "e8ea1df7179642cfda36f5bee6457ec3"
     },
     {
       "name": "sw.js",
@@ -59,6 +59,6 @@
       "md5": "71f4c9dffbe180cf6603f8386c300fec"
     }
   ],
-  "total_bytes": 5977444,
-  "notes": "index.html is the entry point and paints the loading screen on its own. assets/ holds the bundled vendor libraries (react, react-dom, three, tailwind, firebase) so the game never needs an external CDN. sw.js is the offline shell worker, manifest.json is the home-screen manifest. saidi-audio-comm.js is the commentator audio, loaded after first paint. saidi-audio-elder.js is retired and no longer part of the build. This file does not list itself."
+  "total_bytes": 6118476,
+  "notes": "index.html is the entry point and paints the loading screen on its own; React and ReactDOM are inlined in it. assets/ holds the remaining bundled vendor libraries (three, tailwind, firebase) so the game never needs an external CDN. sw.js is the offline shell worker, manifest.json is the home-screen manifest. saidi-audio-comm.js is the commentator audio, loaded after first paint. This file does not list itself."
 }
