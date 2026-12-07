@@ -1,0 +1,24 @@
+{
+  "build": 257,
+  "entry": "index.html",
+  "generated": "2026-12-07",
+  "files": [
+    {
+      "name": "index.html",
+      "bytes": 1610723,
+      "md5": "57be22daa1337c52f07805daa2b98b88"
+    },
+    {
+      "name": "saidi-audio-comm.js",
+      "bytes": 1103147,
+      "md5": "ed42793cbfae30fcda79f961c22d4841"
+    },
+    {
+      "name": "saidi-audio-elder.js",
+      "bytes": 1623141,
+      "md5": "e57732f20c1ce481c895e41e73ccb552"
+    }
+  ],
+  "total_bytes": 4337011,
+  "notes": "index.html is the entry point and paints the loading screen on its own. The two audio files are optional commentary; the game plays without them."
+}
